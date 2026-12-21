@@ -1,0 +1,1088 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mai’s King Ahmed — Love Gift</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        abyss: '#030812',
+                        navyDeep: '#07142b',
+                        royalNavy: '#0f2c59',
+                        oceanSapphire: '#1b4965',
+                        steelBlue: '#2a6f97',
+                        iceBlue: '#62b6cb',
+                        pearlWhite: '#e0f2fe',
+                        warmGold: '#f0d59f',
+                    },
+                    fontFamily: {
+                        serif: ['Cormorant Garamond', 'serif'],
+                        sans: ['Plus Jakarta Sans', 'sans-serif'],
+                        arabic: ['Tajawal', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Midnight-Navy & Starlight Theme (No Winter/Snow) */
+        body {
+            background: radial-gradient(circle at 20% 15%, #0f2c59 0%, #07142b 48%, #02060f 100%);
+            color: #e0f2fe;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            min-height: 100vh;
+            overflow-x: hidden;
+            background-attachment: fixed;
+        }
+
+        .glass-card {
+            background: rgba(7, 20, 43, 0.68);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            border: 1px solid rgba(240, 213, 159, 0.24);
+            box-shadow: 0 22px 54px rgba(1, 5, 16, 0.72), inset 0 1px 0 rgba(224, 242, 254, 0.08);
+        }
+
+        #starCanvas {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .step-screen {
+            display: none;
+            opacity: 0;
+            transform: translateY(18px) scale(0.98);
+        }
+        .step-screen.active {
+            display: flex;
+            animation: stepEnter 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+        @keyframes stepEnter {
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        @keyframes shakeWrong {
+            0%, 100% { transform: translateX(0); }
+            20% { transform: translateX(-10px); }
+            40% { transform: translateX(10px); }
+            60% { transform: translateX(-7px); }
+            80% { transform: translateX(7px); }
+        }
+        .shake { animation: shakeWrong 0.45s ease-in-out; }
+
+        /* Background Swimming Betta Fish */
+        .fish-swim-1 { animation: swimDrift1 16s ease-in-out infinite; }
+        .fish-swim-2 { animation: swimDrift2 20s ease-in-out infinite; }
+        .fish-fin-wave { transform-origin: left center; animation: finWave 3s ease-in-out infinite alternate; }
+        .fish-fin-wave-rev { transform-origin: right center; animation: finWave 3.5s ease-in-out infinite alternate-reverse; }
+        @keyframes swimDrift1 {
+            0%, 100% { transform: translate(0px, 0px) rotate(-2deg); }
+            50% { transform: translate(26px, -18px) rotate(3deg); }
+        }
+        @keyframes swimDrift2 {
+            0%, 100% { transform: translate(0px, 0px) rotate(2deg); }
+            50% { transform: translate(-24px, 16px) rotate(-3deg); }
+        }
+        @keyframes finWave {
+            0% { transform: skewY(-2deg) scaleX(0.98); }
+            100% { transform: skewY(3deg) scaleX(1.04); }
+        }
+
+        .pulse-glow { animation: pulseGlow 2.8s infinite; }
+        @keyframes pulseGlow {
+            0%, 100% { box-shadow: 0 0 18px rgba(240, 213, 159, 0.22); }
+            50% { box-shadow: 0 0 36px rgba(240, 213, 159, 0.48); }
+        }
+
+        /* Tiny Twinkling Star Bursts */
+        .tiny-star {
+            position: fixed;
+            pointer-events: none;
+            z-index: 70;
+            animation: starBurst 1.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+        @keyframes starBurst {
+            0% { opacity: 0; transform: translate(0, 0) scale(0.3) rotate(0deg); }
+            25% { opacity: 1; }
+            100% { opacity: 0; transform: translate(var(--tx), var(--ty)) scale(1.1) rotate(90deg); }
+        }
+
+        /* Coloring Viewport & Layers */
+        #canvasViewport { touch-action: none; overflow: hidden; position: relative; }
+        #canvasTransformLayer { transform-origin: center center; transition: transform 0.12s ease-out; }
+        #drawCanvas { touch-action: none; cursor: crosshair; }
+
+        .frame-overlay { position: absolute; inset: 0; pointer-events: none; z-index: 25; transition: all 0.35s ease; }
+        .frame-minimal-gold {
+            border: 3px solid rgba(240, 213, 159, 0.85);
+            box-shadow: inset 0 0 0 6px rgba(7, 20, 43, 0.12), inset 0 0 0 8px rgba(240, 213, 159, 0.65);
+            border-radius: 1rem;
+        }
+        .frame-oval-vintage {
+            box-shadow: 0 0 0 999px rgba(7, 20, 43, 0.86), inset 0 0 0 4px rgba(240, 213, 159, 0.9);
+            border-radius: 50%;
+            inset: 6% 12%;
+        }
+        .frame-circle {
+            box-shadow: 0 0 0 999px rgba(7, 20, 43, 0.88), inset 0 0 0 4px rgba(98, 182, 203, 0.85);
+            border-radius: 50%;
+            width: 240px;
+            height: 240px;
+            left: 50%;
+            top: 50%;
+            transform: translate(-50%, -50%);
+        }
+        .frame-heart-svg { width: 100%; height: 100%; }
+        .frame-btn-active {
+            background: rgba(42, 111, 151, 0.65) !important;
+            border-color: #f0d59f !important;
+            color: #f0d59f !important;
+        }
+        .color-region { cursor: pointer; transition: filter 0.18s ease; }
+        .color-region:hover { filter: brightness(1.08); }
+
+        /* Ornate Framed Love Letter Paper */
+        .love-paper {
+            background: linear-gradient(160deg, #fffdf8 0%, #f7f1e3 55%, #efe6d1 100%);
+            color: #16263f;
+            border: 1px solid rgba(202, 169, 108, 0.6);
+            box-shadow:
+                0 24px 60px rgba(0, 0, 0, 0.65),
+                inset 0 0 0 8px #f8f2e4,
+                inset 0 0 0 9.5px rgba(15, 44, 89, 0.25),
+                inset 0 0 0 14px #f8f2e4,
+                inset 0 0 0 15px rgba(202, 169, 108, 0.55);
+            position: relative;
+        }
+
+        .keepsake-frame {
+            background: linear-gradient(145deg, #fffdf9, #f2ead7);
+            color: #0f2c59;
+            padding: 12px 12px 24px 12px;
+            border: 1px solid rgba(202, 169, 108, 0.7);
+            box-shadow: 0 18px 38px rgba(0, 0, 0, 0.5);
+            transform: rotate(-1deg);
+            transition: transform 0.35s ease;
+        }
+        .keepsake-frame:hover { transform: rotate(0deg) scale(1.02); }
+
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: #030812; }
+        ::-webkit-scrollbar-thumb { background: #1b4965; border-radius: 999px; }
+    </style>
+</head>
+<body class="relative flex flex-col justify-center items-center min-h-screen px-4 py-10 selection:bg-iceBlue/30 selection:text-pearlWhite">
+
+    <!-- Background Twinkling Stars -->
+    <canvas id="starCanvas"></canvas>
+
+    <!-- Background Swimming Betta Fish Silhouettes -->
+    <div class="fixed top-10 -left-10 sm:left-4 opacity-35 pointer-events-none z-0 w-44 sm:w-64 fish-swim-1">
+        <svg viewBox="0 0 260 160" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+                <linearGradient id="bettaGrad1" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stop-color="#07142b"/><stop offset="40%" stop-color="#0f2c59"/>
+                    <stop offset="75%" stop-color="#2a6f97"/><stop offset="100%" stop-color="#62b6cb"/>
+                </linearGradient>
+                <linearGradient id="bettaBody1" x1="0%" y1="50%" x2="100%" y2="50%">
+                    <stop offset="0%" stop-color="#07142b"/><stop offset="55%" stop-color="#1b4965"/><stop offset="100%" stop-color="#2a6f97"/>
+                </linearGradient>
+            </defs>
+            <path class="fish-fin-wave" d="M105 80 C 65 20, 15 15, 10 55 C 5 95, 25 145, 70 135 C 90 130, 100 105, 105 80 Z" fill="url(#bettaGrad1)" opacity="0.9"/>
+            <path class="fish-fin-wave" d="M115 62 C 95 18, 130 8, 165 32 C 175 40, 165 55, 155 60 Z" fill="url(#bettaGrad1)" opacity="0.78"/>
+            <path class="fish-fin-wave" d="M105 95 C 95 145, 135 155, 168 122 C 175 112, 165 98, 150 96 Z" fill="url(#bettaGrad1)" opacity="0.78"/>
+            <path d="M100 80 C 120 52, 175 52, 215 78 C 222 82, 222 85, 215 88 C 175 110, 120 108, 100 80 Z" fill="url(#bettaBody1)"/>
+            <circle cx="198" cy="76" r="3.2" fill="#e0f2fe"/><circle cx="199" cy="76" r="1.6" fill="#030812"/>
+        </svg>
+    </div>
+
+    <div class="fixed bottom-10 -right-10 sm:right-6 opacity-30 pointer-events-none z-0 w-44 sm:w-64 fish-swim-2">
+        <svg viewBox="0 0 260 160" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+                <linearGradient id="bettaGrad2" x1="100%" y1="0%" x2="0%" y2="100%">
+                    <stop offset="0%" stop-color="#07142b"/><stop offset="45%" stop-color="#0f2c59"/>
+                    <stop offset="80%" stop-color="#2a6f97"/><stop offset="100%" stop-color="#e0f2fe"/>
+                </linearGradient>
+            </defs>
+            <path class="fish-fin-wave-rev" d="M155 80 C 195 20, 245 15, 250 55 C 255 95, 235 145, 190 135 C 170 130, 160 105, 155 80 Z" fill="url(#bettaGrad2)" opacity="0.9"/>
+            <path class="fish-fin-wave-rev" d="M145 62 C 165 18, 130 8, 95 32 C 85 40, 95 55, 105 60 Z" fill="url(#bettaGrad2)" opacity="0.75"/>
+            <path class="fish-fin-wave-rev" d="M155 95 C 165 145, 125 155, 92 122 C 85 112, 95 98, 110 96 Z" fill="url(#bettaGrad2)" opacity="0.75"/>
+            <path d="M160 80 C 140 52, 85 52, 45 78 C 38 82, 38 85, 45 88 C 85 110, 140 108, 160 80 Z" fill="url(#bettaGrad2)"/>
+            <circle cx="62" cy="76" r="3.2" fill="#e0f2fe"/><circle cx="61" cy="76" r="1.6" fill="#030812"/>
+        </svg>
+    </div>
+
+    <!-- Main Container (NO copy/export/share/settings buttons or modals, Strict Forward-Only Locked Progression) -->
+    <main class="relative z-10 w-full max-w-2xl mx-auto">
+
+        <!-- STEP 0: Welcome Screen -->
+        <section id="step0" class="step-screen active flex-col items-center text-center glass-card rounded-3xl p-8 sm:p-12 w-full">
+            <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-royalNavy/80 border border-warmGold/35 text-warmGold text-xs tracking-widest uppercase mb-6">
+                <span>✦</span> Royal Starlight Keepsake <span>✦</span>
+            </div>
+            <h1 class="font-serif text-4xl sm:text-6xl font-bold text-pearlWhite tracking-tight mb-2">
+                Mai’s King Ahmed
+            </h1>
+            <p class="text-warmGold/90 font-serif italic text-xl sm:text-2xl mb-4">
+                My Husband
+            </p>
+            <p class="text-pearlWhite/75 text-sm sm:text-base max-w-md leading-relaxed mb-8">
+                A quiet midnight-navy journey made only for you — answer each question in order, color our pair of crowned Betta fish, and open my letter at the end.
+            </p>
+            <button type="button" onclick="spawnStarBurst(event); lockAndAdvance(1)"
+                class="pulse-glow bg-gradient-to-r from-warmGold to-amber-200 hover:brightness-105 text-abyss font-bold text-base sm:text-lg px-10 py-4 rounded-full transition transform hover:scale-105 active:scale-95">
+                Begin Our Journey →
+            </button>
+        </section>
+
+        <!-- STEP 1: Question 1 -->
+        <section id="step1" class="step-screen flex-col glass-card rounded-3xl p-7 sm:p-10 w-full">
+            <div class="flex items-center justify-between mb-6">
+                <span class="px-3.5 py-1 rounded-full bg-royalNavy/80 border border-warmGold/35 text-warmGold text-xs font-semibold tracking-wider">1 / 9</span>
+                <span class="text-xs uppercase tracking-widest text-pearlWhite/50">Locked Progression</span>
+            </div>
+            <div class="w-full h-1.5 bg-navyDeep rounded-full overflow-hidden mb-8">
+                <div class="h-full bg-gradient-to-r from-steelBlue to-warmGold rounded-full" style="width: 11%"></div>
+            </div>
+            <div dir="rtl" class="font-arabic text-right mb-6">
+                <h2 class="text-2xl sm:text-3xl font-bold text-pearlWhite leading-relaxed mb-6">
+                    وش اكثر شي تتوقع اني احبه فيك؟
+                </h2>
+                <input type="text" id="answerQ1" placeholder="اكتب إجابتك هنا..."
+                    class="w-full bg-abyss/60 border border-iceBlue/30 rounded-2xl px-4 py-4 text-pearlWhite text-base placeholder:text-pearlWhite/35 focus:outline-none focus:border-warmGold/70 transition">
+                <p id="errQ1" class="hidden text-warmGold text-sm mt-2">اكتب ولو كلمة وحدة عشان نكمل</p>
+            </div>
+            <div class="flex items-center justify-end mt-2">
+                <button type="button" onclick="submitQ1(event)"
+                    class="font-arabic bg-gradient-to-r from-steelBlue to-iceBlue hover:brightness-110 text-abyss font-bold text-base px-8 py-3 rounded-full transition transform hover:scale-105 active:scale-95">
+                    التالي
+                </button>
+            </div>
+        </section>
+
+        <!-- STEP 2: Question 2 (Revision-Tracked) -->
+        <section id="step2" class="step-screen flex-col glass-card rounded-3xl p-7 sm:p-10 w-full">
+            <div class="flex items-center justify-between mb-6">
+                <span class="px-3.5 py-1 rounded-full bg-royalNavy/80 border border-warmGold/35 text-warmGold text-xs font-semibold tracking-wider">2 / 9</span>
+                <span class="text-xs uppercase tracking-widest text-pearlWhite/50">Locked Progression</span>
+            </div>
+            <div class="w-full h-1.5 bg-navyDeep rounded-full overflow-hidden mb-8">
+                <div class="h-full bg-gradient-to-r from-steelBlue to-warmGold rounded-full" style="width: 22%"></div>
+            </div>
+            <div dir="rtl" class="font-arabic text-right mb-6">
+                <h2 class="text-2xl sm:text-3xl font-bold text-pearlWhite leading-relaxed mb-6">
+                    وش اكثر شي كنت احب اكله هالفتره وشريت منه كثير؟
+                </h2>
+                <input type="text" id="answerQ2" placeholder="اكتب إجابتك هنا..."
+                    class="w-full bg-abyss/60 border border-iceBlue/30 rounded-2xl px-4 py-4 text-pearlWhite text-base placeholder:text-pearlWhite/35 focus:outline-none focus:border-warmGold/70 transition">
+                <p id="errQ2" class="hidden text-warmGold text-sm mt-2">اكتب إجابتك عشان نكمل</p>
+            </div>
+            <div class="flex items-center justify-end mt-2">
+                <button type="button" onclick="submitQ2(event)"
+                    class="font-arabic bg-gradient-to-r from-steelBlue to-iceBlue hover:brightness-110 text-abyss font-bold text-base px-8 py-3 rounded-full transition transform hover:scale-105 active:scale-95">
+                    التالي
+                </button>
+            </div>
+        </section>
+
+        <!-- STEP 3: Question 3 -->
+        <section id="step3" class="step-screen flex-col glass-card rounded-3xl p-7 sm:p-10 w-full">
+            <div class="flex items-center justify-between mb-6">
+                <span class="px-3.5 py-1 rounded-full bg-royalNavy/80 border border-warmGold/35 text-warmGold text-xs font-semibold tracking-wider">3 / 9</span>
+                <span class="text-xs uppercase tracking-widest text-pearlWhite/50">Locked Progression</span>
+            </div>
+            <div class="w-full h-1.5 bg-navyDeep rounded-full overflow-hidden mb-8">
+                <div class="h-full bg-gradient-to-r from-steelBlue to-warmGold rounded-full" style="width: 33%"></div>
+            </div>
+            <div dir="rtl" class="font-arabic text-center mb-6">
+                <h2 class="text-2xl sm:text-3xl font-bold text-pearlWhite leading-relaxed mb-8">
+                    تدري اني احبك كثير؟
+                </h2>
+                <div class="flex flex-col gap-3.5 max-w-sm mx-auto">
+                    <button type="button" onclick="handleQ3Answer('little', event, this)"
+                        class="w-full py-4 px-6 rounded-2xl bg-royalNavy/65 hover:bg-oceanSapphire/75 border border-iceBlue/30 text-pearlWhite font-medium text-lg transition transform hover:scale-[1.01] active:scale-95">
+                        مو مرة زي ما تتخيل
+                    </button>
+                    <button type="button" onclick="handleQ3Answer('correct', event, this)"
+                        class="w-full py-4 px-6 rounded-2xl bg-royalNavy/65 hover:bg-oceanSapphire/75 border border-iceBlue/30 text-pearlWhite font-medium text-lg transition transform hover:scale-[1.01] active:scale-95">
+                        أكيد وقلبي حاس
+                    </button>
+                    <button type="button" onclick="handleQ3Answer('no', event, this)"
+                        class="w-full py-4 px-6 rounded-2xl bg-royalNavy/65 hover:bg-oceanSapphire/75 border border-iceBlue/30 text-pearlWhite font-medium text-lg transition transform hover:scale-[1.01] active:scale-95">
+                        ما كنت منتبه لهالشي
+                    </button>
+                </div>
+                <div id="q3Feedback" class="mt-6 min-h-[2rem] text-base font-medium text-warmGold transition-all"></div>
+            </div>
+            <div class="flex items-center justify-end mt-4">
+                <button id="q3NextBtn" type="button" onclick="spawnStarBurst(event); lockAndAdvance(4)"
+                    class="hidden font-arabic bg-gradient-to-r from-warmGold to-amber-200 text-abyss font-bold text-base px-8 py-3 rounded-full transition transform hover:scale-105 active:scale-95 shadow-lg">
+                    التالي
+                </button>
+            </div>
+        </section>
+
+        <!-- STEP 4: Question 4 (Dory, Nemo, سمكتي) -->
+        <section id="step4" class="step-screen flex-col glass-card rounded-3xl p-7 sm:p-10 w-full">
+            <div class="flex items-center justify-between mb-6">
+                <span class="px-3.5 py-1 rounded-full bg-royalNavy/80 border border-warmGold/35 text-warmGold text-xs font-semibold tracking-wider">4 / 9</span>
+                <span class="text-xs uppercase tracking-widest text-pearlWhite/50">Locked Progression</span>
+            </div>
+            <div class="w-full h-1.5 bg-navyDeep rounded-full overflow-hidden mb-8">
+                <div class="h-full bg-gradient-to-r from-steelBlue to-warmGold rounded-full" style="width: 44%"></div>
+            </div>
+            <div dir="rtl" class="font-arabic text-right mb-6">
+                <h2 class="text-2xl sm:text-3xl font-bold text-pearlWhite leading-relaxed mb-3">
+                    وش كان اسم السمكه الي عند مي قبل؟
+                </h2>
+                <p class="text-xs sm:text-sm text-iceBlue/85 mb-5">
+                    اختر من الأسماء بالإنجليزي (بالمعرب تنكتب: <span class="text-warmGold font-bold">سمكتي</span>) أو اكتب اسمها مباشرة:
+                </p>
+                <div class="grid grid-cols-3 gap-2.5 mb-4" dir="ltr">
+                    <button type="button" onclick="selectQ4FishOption('Dory', event, this)"
+                        class="q4-fish-opt py-3 px-3 rounded-2xl bg-royalNavy/65 hover:bg-oceanSapphire/75 border border-iceBlue/30 text-pearlWhite font-semibold text-sm transition transform hover:scale-[1.02] active:scale-95">
+                        Dory <span class="block text-[11px] font-normal text-iceBlue/75">دوري</span>
+                    </button>
+                    <button type="button" onclick="selectQ4FishOption('Nemo', event, this)"
+                        class="q4-fish-opt py-3 px-3 rounded-2xl bg-royalNavy/65 hover:bg-oceanSapphire/75 border border-iceBlue/30 text-pearlWhite font-semibold text-sm transition transform hover:scale-[1.02] active:scale-95">
+                        Nemo <span class="block text-[11px] font-normal text-iceBlue/75">نيمو</span>
+                    </button>
+                    <button type="button" onclick="selectQ4FishOption('سمكتي', event, this)"
+                        class="q4-fish-opt py-3 px-3 rounded-2xl bg-royalNavy/65 hover:bg-oceanSapphire/75 border border-iceBlue/30 text-pearlWhite font-semibold text-sm transition transform hover:scale-[1.02] active:scale-95">
+                        سمكتي <span class="block text-[11px] font-normal text-warmGold">My Fish</span>
+                    </button>
+                </div>
+                <input type="text" id="answerQ4" placeholder="اختر من فوق أو اكتب اسمها هنا..."
+                    class="w-full bg-abyss/60 border border-iceBlue/30 rounded-2xl px-4 py-4 text-pearlWhite text-base placeholder:text-pearlWhite/35 focus:outline-none focus:border-warmGold/70 transition">
+                <p id="errQ4" class="hidden text-warmGold text-sm mt-2">اختر اسم أو اكتب إجابتك عشان نكمل</p>
+            </div>
+            <div class="flex items-center justify-end mt-2">
+                <button type="button" onclick="submitQ4(event)"
+                    class="font-arabic bg-gradient-to-r from-steelBlue to-iceBlue hover:brightness-110 text-abyss font-bold text-base px-8 py-3 rounded-full transition transform hover:scale-105 active:scale-95">
+                    التالي
+                </button>
+            </div>
+        </section>
+
+        <!-- STEP 5: Question 5 -->
+        <section id="step5" class="step-screen flex-col glass-card rounded-3xl p-7 sm:p-10 w-full">
+            <div class="flex items-center justify-between mb-6">
+                <span class="px-3.5 py-1 rounded-full bg-royalNavy/80 border border-warmGold/35 text-warmGold text-xs font-semibold tracking-wider">5 / 9</span>
+                <span class="text-xs uppercase tracking-widest text-pearlWhite/50">Locked Progression</span>
+            </div>
+            <div class="w-full h-1.5 bg-navyDeep rounded-full overflow-hidden mb-8">
+                <div class="h-full bg-gradient-to-r from-steelBlue to-warmGold rounded-full" style="width: 55%"></div>
+            </div>
+            <div dir="rtl" class="font-arabic text-right mb-6">
+                <h2 class="text-2xl sm:text-3xl font-bold text-pearlWhite leading-relaxed mb-6">
+                    هل في شي مزعلك مني ومضايقك مني او لا ووش هو؟
+                </h2>
+                <textarea id="answerQ5" rows="4" placeholder="اكتب بصراحة هنا... أنا أسمعك"
+                    class="w-full bg-abyss/60 border border-iceBlue/30 rounded-2xl p-4 text-pearlWhite text-base placeholder:text-pearlWhite/35 focus:outline-none focus:border-warmGold/70 transition resize-none"></textarea>
+                <p id="errQ5" class="hidden text-warmGold text-sm mt-2">اكتب إجابتك أو حتى (لا الحمد لله) عشان نكمل</p>
+            </div>
+            <div class="flex items-center justify-end mt-2">
+                <button type="button" onclick="submitQ5(event)"
+                    class="font-arabic bg-gradient-to-r from-steelBlue to-iceBlue hover:brightness-110 text-abyss font-bold text-base px-8 py-3 rounded-full transition transform hover:scale-105 active:scale-95">
+                    التالي
+                </button>
+            </div>
+        </section>
+
+        <!-- STEP 6: Question 6 -->
+        <section id="step6" class="step-screen flex-col glass-card rounded-3xl p-7 sm:p-10 w-full">
+            <div class="flex items-center justify-between mb-6">
+                <span class="px-3.5 py-1 rounded-full bg-royalNavy/80 border border-warmGold/35 text-warmGold text-xs font-semibold tracking-wider">6 / 9</span>
+                <span class="text-xs uppercase tracking-widest text-pearlWhite/50">Locked Progression</span>
+            </div>
+            <div class="w-full h-1.5 bg-navyDeep rounded-full overflow-hidden mb-8">
+                <div class="h-full bg-gradient-to-r from-steelBlue to-warmGold rounded-full" style="width: 66%"></div>
+            </div>
+            <div dir="rtl" class="font-arabic text-right mb-6">
+                <h2 class="text-2xl sm:text-3xl font-bold text-pearlWhite leading-relaxed mb-6">
+                    هل في شي تبي تغيره بعلاقتنا ووش هو؟
+                </h2>
+                <textarea id="answerQ6" rows="4" placeholder="اكتب أي شي تتمنى نعدله أو نطوره..."
+                    class="w-full bg-abyss/60 border border-iceBlue/30 rounded-2xl p-4 text-pearlWhite text-base placeholder:text-pearlWhite/35 focus:outline-none focus:border-warmGold/70 transition resize-none"></textarea>
+                <p id="errQ6" class="hidden text-warmGold text-sm mt-2">اكتب ولو كلمة عشان نكمل</p>
+            </div>
+            <div class="flex items-center justify-end mt-2">
+                <button type="button" onclick="submitQ6(event)"
+                    class="font-arabic bg-gradient-to-r from-steelBlue to-iceBlue hover:brightness-110 text-abyss font-bold text-base px-8 py-3 rounded-full transition transform hover:scale-105 active:scale-95">
+                    التالي
+                </button>
+            </div>
+        </section>
+
+        <!-- STEP 7: Question 7 -->
+        <section id="step7" class="step-screen flex-col glass-card rounded-3xl p-7 sm:p-10 w-full">
+            <div class="flex items-center justify-between mb-6">
+                <span class="px-3.5 py-1 rounded-full bg-royalNavy/80 border border-warmGold/35 text-warmGold text-xs font-semibold tracking-wider">7 / 9</span>
+                <span class="text-xs uppercase tracking-widest text-pearlWhite/50">Locked Progression</span>
+            </div>
+            <div class="w-full h-1.5 bg-navyDeep rounded-full overflow-hidden mb-8">
+                <div class="h-full bg-gradient-to-r from-steelBlue to-warmGold rounded-full" style="width: 78%"></div>
+            </div>
+            <div dir="rtl" class="font-arabic text-right mb-6">
+                <h2 class="text-2xl sm:text-3xl font-bold text-pearlWhite leading-relaxed mb-6">
+                    وش اكثر شي تحبه في الملكه؟
+                </h2>
+                <textarea id="answerQ7" rows="4" placeholder="اكتب إجابتك هنا..."
+                    class="w-full bg-abyss/60 border border-iceBlue/30 rounded-2xl p-4 text-pearlWhite text-base placeholder:text-pearlWhite/35 focus:outline-none focus:border-warmGold/70 transition resize-none"></textarea>
+                <p id="errQ7" class="hidden text-warmGold text-sm mt-2">اكتب ولو كلمة وحدة عشان نكمل</p>
+            </div>
+            <div class="flex items-center justify-end mt-2">
+                <button type="button" onclick="submitQ7(event)"
+                    class="font-arabic bg-gradient-to-r from-steelBlue to-iceBlue hover:brightness-110 text-abyss font-bold text-base px-8 py-3 rounded-full transition transform hover:scale-105 active:scale-95">
+                    التالي
+                </button>
+            </div>
+        </section>
+
+        <!-- STEP 8: Question 8 -->
+        <section id="step8" class="step-screen flex-col glass-card rounded-3xl p-7 sm:p-10 w-full">
+            <div class="flex items-center justify-between mb-6">
+                <span class="px-3.5 py-1 rounded-full bg-royalNavy/80 border border-warmGold/35 text-warmGold text-xs font-semibold tracking-wider">8 / 9</span>
+                <span class="text-xs uppercase tracking-widest text-pearlWhite/50">Locked Progression</span>
+            </div>
+            <div class="w-full h-1.5 bg-navyDeep rounded-full overflow-hidden mb-8">
+                <div class="h-full bg-gradient-to-r from-steelBlue to-warmGold rounded-full" style="width: 89%"></div>
+            </div>
+            <div dir="rtl" class="font-arabic text-right mb-6">
+                <h2 class="text-2xl sm:text-3xl font-bold text-pearlWhite leading-relaxed mb-6">
+                    وش اكثر اسم تستانس لما الملكه تناديك فيه؟
+                </h2>
+                <input type="text" id="answerQ8" placeholder="اكتب الاسم هنا..."
+                    class="w-full bg-abyss/60 border border-iceBlue/30 rounded-2xl px-4 py-4 text-pearlWhite text-base placeholder:text-pearlWhite/35 focus:outline-none focus:border-warmGold/70 transition">
+                <p id="errQ8" class="hidden text-warmGold text-sm mt-2">اكتب الاسم اللي يسعدك عشان نكمل</p>
+            </div>
+            <div class="flex items-center justify-end mt-2">
+                <button type="button" onclick="submitQ8(event)"
+                    class="font-arabic bg-gradient-to-r from-steelBlue to-iceBlue hover:brightness-110 text-abyss font-bold text-base px-8 py-3 rounded-full transition transform hover:scale-105 active:scale-95">
+                    التالي
+                </button>
+            </div>
+        </section>
+
+        <!-- STEP 9: Question 9 -->
+        <section id="step9" class="step-screen flex-col glass-card rounded-3xl p-7 sm:p-10 w-full">
+            <div class="flex items-center justify-between mb-6">
+                <span class="px-3.5 py-1 rounded-full bg-royalNavy/80 border border-warmGold/35 text-warmGold text-xs font-semibold tracking-wider">9 / 9</span>
+                <span class="text-xs uppercase tracking-widest text-pearlWhite/50">Final Question</span>
+            </div>
+            <div class="w-full h-1.5 bg-navyDeep rounded-full overflow-hidden mb-8">
+                <div class="h-full bg-gradient-to-r from-steelBlue to-warmGold rounded-full" style="width: 100%"></div>
+            </div>
+            <div dir="rtl" class="font-arabic text-center mb-6">
+                <h2 class="text-2xl sm:text-3xl font-bold text-pearlWhite leading-relaxed mb-8">
+                    تبي كل مره اسوي لك شي زي هالشي او لا؟
+                </h2>
+                <div class="flex flex-col gap-3.5 max-w-sm mx-auto">
+                    <button type="button" onclick="handleQ9Answer('أكيد وبكل مرة', event)"
+                        class="w-full py-4 px-6 rounded-2xl bg-royalNavy/65 hover:bg-oceanSapphire/75 border border-iceBlue/30 text-pearlWhite font-medium text-lg transition transform hover:scale-[1.01] active:scale-95">
+                        أكيد وبكل مرة
+                    </button>
+                    <button type="button" onclick="handleQ9Answer('أحياناً', event)"
+                        class="w-full py-4 px-6 rounded-2xl bg-royalNavy/65 hover:bg-oceanSapphire/75 border border-iceBlue/30 text-pearlWhite font-medium text-lg transition transform hover:scale-[1.01] active:scale-95">
+                        أحياناً
+                    </button>
+                    <button type="button" onclick="handleQ9Answer('لا مو لازم', event)"
+                        class="w-full py-4 px-6 rounded-2xl bg-royalNavy/65 hover:bg-oceanSapphire/75 border border-iceBlue/30 text-pearlWhite font-medium text-lg transition transform hover:scale-[1.01] active:scale-95">
+                        لا مو لازم
+                    </button>
+                </div>
+                <div id="q9Feedback" class="mt-6 min-h-[2rem] text-base font-medium text-warmGold transition-all"></div>
+            </div>
+            <div class="flex items-center justify-end mt-4">
+                <button id="q9NextBtn" type="button" onclick="spawnStarBurst(event); lockAndAdvance(10)"
+                    class="hidden font-arabic bg-gradient-to-r from-warmGold to-amber-200 text-abyss font-bold text-base px-8 py-3 rounded-full transition transform hover:scale-105 active:scale-95 shadow-lg">
+                    يلا نلون السمكة →
+                </button>
+            </div>
+        </section>
+
+        <!-- STEP 10: Two-Fish Crowned Betta Coloring Studio -->
+        <section id="step10" class="step-screen flex-col glass-card rounded-3xl p-5 sm:p-8 w-full">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+                <div>
+                    <h2 class="font-serif text-2xl sm:text-3xl font-bold text-pearlWhite">Color Our Crowned Betta Pair</h2>
+                    <p class="text-xs text-pearlWhite/65">Tap any fin, crown, or harshaf scale to fill • Pinch or use zoom to inspect</p>
+                </div>
+                <div class="flex items-center gap-1.5">
+                    <button type="button" onclick="undoColoring()" class="px-3 py-1.5 rounded-xl bg-abyss/60 hover:bg-royalNavy/60 border border-pearlWhite/20 text-pearlWhite text-xs font-medium transition">Undo</button>
+                    <button type="button" onclick="zoomCanvas(-0.25)" class="px-2.5 py-1.5 rounded-xl bg-abyss/60 hover:bg-royalNavy/60 border border-pearlWhite/20 text-pearlWhite text-xs font-bold transition">-</button>
+                    <span id="zoomLabel" class="text-xs text-warmGold font-semibold px-1">100%</span>
+                    <button type="button" onclick="zoomCanvas(0.25)" class="px-2.5 py-1.5 rounded-xl bg-abyss/60 hover:bg-royalNavy/60 border border-pearlWhite/20 text-pearlWhite text-xs font-bold transition">+</button>
+                    <button type="button" onclick="resetZoom()" class="px-2.5 py-1.5 rounded-xl bg-abyss/60 hover:bg-royalNavy/60 border border-pearlWhite/20 text-pearlWhite text-xs transition">Reset</button>
+                </div>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2 mb-3">
+                <button id="modeFillBtn" type="button" onclick="setStudioMode('fill')" class="frame-btn-active px-3.5 py-1.5 rounded-xl bg-abyss/60 border border-pearlWhite/20 text-pearlWhite text-xs font-semibold transition">Solid Fill</button>
+                <button id="modeGradientBtn" type="button" onclick="setStudioMode('gradient')" class="px-3.5 py-1.5 rounded-xl bg-abyss/60 border border-pearlWhite/20 text-pearlWhite text-xs font-semibold transition">Gradient Fill</button>
+                <button id="modeBrushBtn" type="button" onclick="setStudioMode('brush')" class="px-3.5 py-1.5 rounded-xl bg-abyss/60 border border-pearlWhite/20 text-pearlWhite text-xs font-semibold transition">Brush</button>
+                <button id="modeEraserBtn" type="button" onclick="setStudioMode('eraser')" class="px-3.5 py-1.5 rounded-xl bg-abyss/60 border border-pearlWhite/20 text-pearlWhite text-xs font-semibold transition">Eraser</button>
+                <span id="activePaletteLabel" class="ml-auto text-xs text-warmGold/90">Navy & Romantic Palette</span>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-1.5 mb-3">
+                <button type="button" onclick="applyGradientPreset('#030b1c','#62b6cb','Abyss → Ice Cyan',this)" class="preset-chip px-2.5 py-1 rounded-full text-[11px] bg-abyss/70 border border-iceBlue/30 text-pearlWhite transition">Abyss → Cyan</button>
+                <button type="button" onclick="applyGradientPreset('#0f2c59','#38bdf8','Royal → Sky',this)" class="preset-chip px-2.5 py-1 rounded-full text-[11px] bg-abyss/70 border border-iceBlue/30 text-pearlWhite transition">Royal → Sky</button>
+                <button type="button" onclick="applyGradientPreset('#1b4965','#f0d59f','Ocean → Gold',this)" class="preset-chip px-2.5 py-1 rounded-full text-[11px] bg-abyss/70 border border-iceBlue/30 text-pearlWhite transition">Ocean → Gold</button>
+                <button type="button" onclick="applyGradientPreset('#3b2f63','#f472b6','Indigo → Blossom',this)" class="preset-chip px-2.5 py-1 rounded-full text-[11px] bg-abyss/70 border border-iceBlue/30 text-pearlWhite transition">Indigo → Rose</button>
+            </div>
+
+            <div class="bg-abyss/55 border border-iceBlue/20 rounded-2xl p-3 mb-3 space-y-2.5">
+                <div class="flex items-center gap-2">
+                    <span class="text-[11px] text-warmGold font-semibold w-14 shrink-0">Primary</span>
+                    <div id="primaryPaletteContainer" class="flex items-center gap-1.5 overflow-x-auto py-1 flex-1"></div>
+                    <input type="color" id="customPrimaryPicker" value="#0f2c59" onchange="selectPrimaryColor(this.value)" class="w-7 h-7 rounded cursor-pointer bg-transparent border-0">
+                </div>
+                <div class="flex items-center gap-2">
+                    <span class="text-[11px] text-iceBlue font-semibold w-14 shrink-0">Grad 2</span>
+                    <div id="secondaryPaletteContainer" class="flex items-center gap-1.5 overflow-x-auto py-1 flex-1"></div>
+                    <input type="color" id="customSecondaryPicker" value="#62b6cb" onchange="selectSecondaryColor(this.value)" class="w-7 h-7 rounded cursor-pointer bg-transparent border-0">
+                </div>
+                <div class="grid grid-cols-2 gap-3 pt-1 text-[11px] text-pearlWhite/75">
+                    <label class="flex items-center gap-2">
+                        <span>Size: <strong id="sizeVal" class="text-warmGold">8</strong></span>
+                        <input id="brushSize" type="range" min="2" max="28" value="8" class="w-full accent-warmGold">
+                    </label>
+                    <label class="flex items-center gap-2">
+                        <span>Opacity: <strong id="opacityVal" class="text-warmGold">100%</strong></span>
+                        <input id="brushOpacity" type="range" min="15" max="100" value="100" class="w-full accent-warmGold">
+                    </label>
+                </div>
+            </div>
+
+            <div id="canvasViewport" class="w-full h-72 sm:h-80 rounded-2xl bg-[#f4f8fc] border border-warmGold/35 shadow-inner">
+                <div id="canvasTransformLayer" class="w-full h-full relative flex items-center justify-center">
+                    <svg id="bettaSvg" viewBox="0 0 640 380" class="w-full h-full select-none" xmlns="http://www.w3.org/2000/svg">
+                        <defs id="bettaDynamicDefs"></defs>
+                        <text x="48" y="42" fill="#0f2c59" font-family="Cormorant Garamond, Georgia, serif" font-style="italic" font-size="18" font-weight="600" opacity="0.82">
+                            I love you Ahmed
+                        </text>
+
+                        <circle class="color-region" data-region="bubble_m1" cx="318" cy="78" r="7" fill="#e0f2fe" stroke="#1b4965" stroke-width="2.2"/>
+                        <circle class="color-region" data-region="bubble_m2" cx="334" cy="112" r="10" fill="#e0f2fe" stroke="#1b4965" stroke-width="2.2"/>
+                        <circle class="color-region" data-region="bubble_f1" cx="304" cy="148" r="5.5" fill="#e0f2fe" stroke="#1b4965" stroke-width="2"/>
+                        <circle class="color-region" data-region="bubble_f2" cx="324" cy="245" r="8" fill="#e0f2fe" stroke="#1b4965" stroke-width="2.2"/>
+
+                        <!-- Male Betta (Left) -->
+                        <g id="maleBetta">
+                            <path class="color-region" data-region="male_crown" d="M226 106 L216 74 L238 90 L252 64 L266 90 L288 74 L278 106 Z" fill="#ffffff" stroke="#0b1f3b" stroke-width="3" stroke-linejoin="round"/>
+                            <circle class="color-region" data-region="male_crown_gem" cx="252" cy="95" r="4.5" fill="#ffffff" stroke="#0b1f3b" stroke-width="2"/>
+                            <path class="color-region" data-region="male_tail_top" d="M124 186 C 84 114, 34 94, 24 146 C 20 166, 26 180, 42 186 Z" fill="#ffffff" stroke="#0b1f3b" stroke-width="3.2" stroke-linejoin="round"/>
+                            <path class="color-region" data-region="male_tail_mid" d="M124 186 L42 186 C 22 198, 22 226, 42 238 L126 202 Z" fill="#ffffff" stroke="#0b1f3b" stroke-width="3.2" stroke-linejoin="round"/>
+                            <path class="color-region" data-region="male_tail_bot" d="M126 202 L42 238 C 36 276, 78 302, 118 268 C 128 258, 132 228, 126 202 Z" fill="#ffffff" stroke="#0b1f3b" stroke-width="3.2" stroke-linejoin="round"/>
+                            <path class="color-region" data-region="male_dorsal_1" d="M132 162 C 126 116, 158 96, 194 112 L188 152 Z" fill="#ffffff" stroke="#0b1f3b" stroke-width="3" stroke-linejoin="round"/>
+                            <path class="color-region" data-region="male_dorsal_2" d="M188 152 L194 112 C 222 122, 236 142, 232 160 C 212 154, 198 152, 188 152 Z" fill="#ffffff" stroke="#0b1f3b" stroke-width="3" stroke-linejoin="round"/>
+                            <path class="color-region" data-region="male_anal_1" d="M128 206 C 118 258, 136 306, 178 306 L186 244 Z" fill="#ffffff" stroke="#0b1f3b" stroke-width="3" stroke-linejoin="round"/>
+                            <path class="color-region" data-region="male_anal_2" d="M186 244 L178 306 C 214 304, 236 274, 240 238 C 216 242, 198 244, 186 244 Z" fill="#ffffff" stroke="#0b1f3b" stroke-width="3" stroke-linejoin="round"/>
+                            <path class="color-region" data-region="male_pelvic" d="M236 238 C 226 276, 208 300, 200 304 C 218 302, 244 282, 256 246 Z" fill="#ffffff" stroke="#0b1f3b" stroke-width="2.8" stroke-linejoin="round"/>
+                            <path class="color-region" data-region="male_body_1" d="M122 192 C 134 166, 154 156, 174 154 L176 234 C 154 232, 134 218, 122 192 Z" fill="#ffffff" stroke="#0b1f3b" stroke-width="3.2" stroke-linejoin="round"/>
+                            <path class="color-region" data-region="male_body_2" d="M174 154 C 192 152, 208 154, 222 158 L222 236 C 206 238, 190 236, 176 234 Z" fill="#ffffff" stroke="#0b1f3b" stroke-width="3.2" stroke-linejoin="round"/>
+                            <path class="color-region" data-region="male_scale_a" d="M150 176 Q 162 168 174 176 Q 162 188 150 176 Z" fill="#ffffff" stroke="#0b1f3b" stroke-width="2"/>
+                            <path class="color-region" data-region="male_scale_b" d="M174 176 Q 186 168 198 176 Q 186 188 174 176 Z" fill="#ffffff" stroke="#0b1f3b" stroke-width="2"/>
+                            <path class="color-region" data-region="male_scale_c" d="M162 194 Q 174 186 186 194 Q 174 206 162 194 Z" fill="#ffffff" stroke="#0b1f3b" stroke-width="2"/>
+                            <path class="color-region" data-region="male_scale_d" d="M186 194 Q 198 186 210 194 Q 198 206 186 194 Z" fill="#ffffff" stroke="#0b1f3b" stroke-width="2"/>
+                            <path class="color-region" data-region="male_scale_e" d="M152 210 Q 164 202 176 210 Q 164 222 152 210 Z" fill="#ffffff" stroke="#0b1f3b" stroke-width="2"/>
+                            <path class="color-region" data-region="male_scale_f" d="M176 210 Q 188 202 200 210 Q 188 222 176 210 Z" fill="#ffffff" stroke="#0b1f3b" stroke-width="2"/>
+                            <path class="color-region" data-region="male_head" d="M222 158 C 254 166, 278 184, 286 202 C 276 220, 250 232, 222 236 Z" fill="#ffffff" stroke="#0b1f3b" stroke-width="3.4" stroke-linejoin="round"/>
+                            <path class="color-region" data-region="male_pectoral" d="M214 204 C 192 202, 182 220, 192 238 C 202 248, 222 238, 228 218 Z" fill="#ffffff" stroke="#0b1f3b" stroke-width="2.6" stroke-linejoin="round"/>
+                            <circle cx="258" cy="194" r="7.5" fill="#ffffff" stroke="#0b1f3b" stroke-width="2.2" pointer-events="none"/>
+                            <circle cx="260" cy="194" r="3.8" fill="#0b1f3b" pointer-events="none"/>
+                            <circle cx="261.5" cy="192" r="1.4" fill="#ffffff" pointer-events="none"/>
+                            <path d="M275 210 Q 281 208 285 203" stroke="#0b1f3b" stroke-width="2.2" fill="none" stroke-linecap="round" pointer-events="none"/>
+                        </g>
+
+                        <!-- Female Betta (Right) -->
+                        <g id="femaleBetta">
+                            <path class="color-region" data-region="female_crown" d="M366 116 L358 90 L376 102 L388 80 L400 102 L418 90 L410 116 Z" fill="#ffffff" stroke="#0b1f3b" stroke-width="2.8" stroke-linejoin="round"/>
+                            <circle class="color-region" data-region="female_crown_gem" cx="388" cy="107" r="3.8" fill="#ffffff" stroke="#0b1f3b" stroke-width="1.8"/>
+                            <path class="color-region" data-region="female_tail_top" d="M518 192 C 556 146, 602 142, 610 184 L524 198 Z" fill="#ffffff" stroke="#0b1f3b" stroke-width="3" stroke-linejoin="round"/>
+                            <path class="color-region" data-region="female_tail_bot" d="M524 198 L610 184 C 614 226, 574 256, 524 214 Z" fill="#ffffff" stroke="#0b1f3b" stroke-width="3" stroke-linejoin="round"/>
+                            <path class="color-region" data-region="female_dorsal_1" d="M412 164 C 418 134, 444 124, 468 136 L462 162 Z" fill="#ffffff" stroke="#0b1f3b" stroke-width="2.8" stroke-linejoin="round"/>
+                            <path class="color-region" data-region="female_dorsal_2" d="M462 162 L468 136 C 492 144, 506 160, 508 176 L462 162 Z" fill="#ffffff" stroke="#0b1f3b" stroke-width="2.8" stroke-linejoin="round"/>
+                            <path class="color-region" data-region="female_anal" d="M418 232 C 436 270, 478 278, 514 224 C 482 232, 448 234, 418 232 Z" fill="#ffffff" stroke="#0b1f3b" stroke-width="2.8" stroke-linejoin="round"/>
+                            <path class="color-region" data-region="female_pelvic" d="M406 232 C 414 260, 428 276, 434 278 C 424 268, 418 250, 416 232 Z" fill="#ffffff" stroke="#0b1f3b" stroke-width="2.5" stroke-linejoin="round"/>
+                            <path class="color-region" data-region="female_body_1" d="M522 198 C 508 176, 490 166, 470 164 L468 230 C 488 228, 508 216, 522 198 Z" fill="#ffffff" stroke="#0b1f3b" stroke-width="3" stroke-linejoin="round"/>
+                            <path class="color-region" data-region="female_body_2" d="M470 164 C 454 162, 438 164, 424 168 L424 232 C 438 234, 454 232, 468 230 Z" fill="#ffffff" stroke="#0b1f3b" stroke-width="3" stroke-linejoin="round"/>
+                            <path class="color-region" data-region="female_scale_a" d="M492 186 Q 480 178 468 186 Q 480 198 492 186 Z" fill="#ffffff" stroke="#0b1f3b" stroke-width="1.9"/>
+                            <path class="color-region" data-region="female_scale_b" d="M468 186 Q 456 178 444 186 Q 456 198 468 186 Z" fill="#ffffff" stroke="#0b1f3b" stroke-width="1.9"/>
+                            <path class="color-region" data-region="female_scale_c" d="M480 202 Q 468 194 456 202 Q 468 214 480 202 Z" fill="#ffffff" stroke="#0b1f3b" stroke-width="1.9"/>
+                            <path class="color-region" data-region="female_scale_d" d="M456 202 Q 444 194 432 202 Q 444 214 456 202 Z" fill="#ffffff" stroke="#0b1f3b" stroke-width="1.9"/>
+                            <path class="color-region" data-region="female_head" d="M424 168 C 394 176, 370 190, 362 206 C 372 222, 396 230, 424 232 Z" fill="#ffffff" stroke="#0b1f3b" stroke-width="3.2" stroke-linejoin="round"/>
+                            <path class="color-region" data-region="female_pectoral" d="M432 206 C 452 204, 460 220, 452 234 C 442 242, 426 234, 422 218 Z" fill="#ffffff" stroke="#0b1f3b" stroke-width="2.4" stroke-linejoin="round"/>
+                            <circle cx="388" cy="198" r="6.8" fill="#ffffff" stroke="#0b1f3b" stroke-width="2" pointer-events="none"/>
+                            <circle cx="386.5" cy="198" r="3.4" fill="#0b1f3b" pointer-events="none"/>
+                            <circle cx="385.5" cy="196.2" r="1.2" fill="#ffffff" pointer-events="none"/>
+                            <path d="M372 212 Q 366 210 363 206" stroke="#0b1f3b" stroke-width="2" fill="none" stroke-linecap="round" pointer-events="none"/>
+                        </g>
+                    </svg>
+                    <canvas id="drawCanvas" class="absolute inset-0 z-20 w-full h-full pointer-events-none"></canvas>
+                </div>
+                <div id="activeFrameOverlay" class="frame-overlay hidden"></div>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-between gap-2 mt-3">
+                <div class="flex flex-wrap items-center gap-1.5">
+                    <span class="text-xs text-pearlWhite/65 mr-1">Frame:</span>
+                    <button type="button" onclick="setCanvasFrame('none', this)" class="frame-btn frame-btn-active px-2.5 py-1.5 rounded-xl bg-abyss/60 border border-pearlWhite/20 text-pearlWhite text-xs transition">None</button>
+                    <button type="button" onclick="setCanvasFrame('gold', this)" class="frame-btn px-2.5 py-1.5 rounded-xl bg-abyss/60 border border-pearlWhite/20 text-pearlWhite text-xs transition">Gold</button>
+                    <button type="button" onclick="setCanvasFrame('oval', this)" class="frame-btn px-2.5 py-1.5 rounded-xl bg-abyss/60 border border-pearlWhite/20 text-pearlWhite text-xs transition">Oval</button>
+                    <button type="button" onclick="setCanvasFrame('circle', this)" class="frame-btn px-2.5 py-1.5 rounded-xl bg-abyss/60 border border-pearlWhite/20 text-pearlWhite text-xs transition">Circle</button>
+                    <button type="button" onclick="setCanvasFrame('heart', this)" class="frame-btn px-2.5 py-1.5 rounded-xl bg-abyss/60 border border-pearlWhite/20 text-pearlWhite text-xs transition">Heart</button>
+                </div>
+                <div class="flex items-center gap-1.5">
+                    <button id="panBtn" type="button" onclick="togglePanMode()" class="px-3 py-1.5 rounded-xl bg-abyss/60 hover:bg-royalNavy/60 border border-pearlWhite/20 text-pearlWhite text-xs font-medium transition">Pan: Off</button>
+                    <button type="button" onclick="clearColoring()" class="px-3 py-1.5 rounded-xl bg-abyss/60 hover:bg-royalNavy/60 border border-pearlWhite/20 text-pearlWhite text-xs font-medium transition">Clear</button>
+                </div>
+            </div>
+
+            <div class="flex items-center justify-end mt-6">
+                <button type="button" onclick="spawnStarBurst(event); finishDrawing()"
+                    class="bg-gradient-to-r from-warmGold to-amber-200 hover:brightness-105 text-abyss font-bold text-sm sm:text-base px-8 py-3 rounded-full transition transform hover:scale-105 active:scale-95 shadow-lg">
+                    Finish & Open My Letter →
+                </button>
+            </div>
+        </section>
+
+        <!-- STEP 11: Final Ornate Love Letter Screen -->
+        <section id="step11" class="step-screen flex-col w-full gap-6">
+            <div class="love-paper rounded-2xl p-8 sm:p-12 overflow-hidden" dir="rtl">
+                <div class="absolute top-5 left-5 text-royalNavy/35 text-sm">✦</div>
+                <div class="absolute top-5 right-5 text-royalNavy/35 text-sm">✦</div>
+                <div class="absolute bottom-5 left-5 text-royalNavy/35 text-sm">✦</div>
+                <div class="absolute bottom-5 right-5 text-royalNavy/35 text-sm">✦</div>
+
+                <div class="flex flex-col items-center text-center mb-7">
+                    <svg class="w-20 h-11 mb-2" viewBox="0 0 120 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <defs>
+                            <linearGradient id="crestFish" x1="0%" y1="0%" x2="100%" y2="100%">
+                                <stop offset="0%" stop-color="#0f2c59"/><stop offset="65%" stop-color="#2a6f97"/><stop offset="100%" stop-color="#62b6cb"/>
+                            </linearGradient>
+                        </defs>
+                        <path d="M48 32 C 30 8, 8 10, 6 28 C 4 46, 20 56, 38 48 C 44 45, 46 38, 48 32 Z" fill="url(#crestFish)" opacity="0.88"/>
+                        <path d="M46 32 C 58 18, 86 18, 106 32 C 86 46, 58 46, 46 32 Z" fill="url(#crestFish)"/>
+                        <circle cx="94" cy="30" r="2" fill="#fffdf8"/>
+                    </svg>
+                    <p class="uppercase tracking-[0.28em] text-[11px] text-[#8a6d3b] font-semibold">Mai’s King Ahmed</p>
+                    <h2 class="font-arabic text-3xl sm:text-4xl text-royalNavy font-bold mt-1">رسالتي لك يا ملك</h2>
+                    <div class="w-24 h-px bg-gradient-to-r from-transparent via-[#caa96c] to-transparent mt-4"></div>
+                </div>
+
+                <p id="displayFinalLetter" class="font-arabic text-lg sm:text-xl text-[#1c2d4a] leading-[2.15] whitespace-pre-line text-right"></p>
+
+                <!-- Small Sign-Off Flanked by Two SVG Fish Icons -->
+                <div class="mt-8 pt-4 border-t border-[#caa96c]/40 flex items-center justify-center gap-2.5 text-royalNavy/85 font-arabic text-xs sm:text-sm font-medium">
+                    <svg class="w-5 h-3.5 shrink-0" viewBox="0 0 64 36" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                        <path d="M22 18C14 8 4 8 3 18C2 28 12 31 20 24Z" fill="#2a6f97" opacity="0.82"/>
+                        <path d="M20 18C28 10 46 10 58 18C46 26 28 26 20 18Z" fill="#0f2c59"/>
+                        <circle cx="49" cy="17" r="1.6" fill="#fffdf8"/>
+                    </svg>
+                    <span>الملكه مي - احبك احمد</span>
+                    <svg class="w-5 h-3.5 shrink-0 -scale-x-100" viewBox="0 0 64 36" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                        <path d="M22 18C14 8 4 8 3 18C2 28 12 31 20 24Z" fill="#62b6cb" opacity="0.88"/>
+                        <path d="M20 18C28 10 46 10 58 18C46 26 28 26 20 18Z" fill="#1b4965"/>
+                        <circle cx="49" cy="17" r="1.6" fill="#fffdf8"/>
+                    </svg>
+                </div>
+            </div>
+
+            <div class="flex flex-col sm:flex-row items-center justify-center gap-6">
+                <div class="keepsake-frame rounded-md max-w-sm w-full">
+                    <img id="savedFishImg" src="" alt="Our Crowned Betta Pair" class="w-full h-52 object-contain bg-[#f4f8fc] rounded-sm border border-royalNavy/15">
+                    <p class="font-serif italic text-center text-base font-bold mt-2.5 text-royalNavy">
+                        Our navy fish — colored by you
+                    </p>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Firebase Persistence Module (Silent Background Sync, Zero UI Controls) -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, setDoc, getDoc } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'mai-king-ahmed-gift';
+        const urlParams = new URLSearchParams(window.location.search);
+        const sessionId = urlParams.get('session') || localStorage.getItem('ahmedGiftCleanSessionId_v1') || ('ahmed-' + (crypto.randomUUID ? crypto.randomUUID().slice(0, 8) : Date.now()));
+        localStorage.setItem('ahmedGiftCleanSessionId_v1', sessionId);
+
+        let db = null;
+        let currentUser = null;
+
+        async function initFirebase() {
+            if (typeof __firebase_config === 'undefined' || !__firebase_config) return;
+            try {
+                const firebaseConfig = JSON.parse(__firebase_config);
+                const app = initializeApp(firebaseConfig);
+                const auth = getAuth(app);
+                db = getFirestore(app);
+
+                if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                    await signInWithCustomToken(auth, __initial_auth_token);
+                } else {
+                    await signInAnonymously(auth);
+                }
+                currentUser = auth.currentUser;
+                if (!currentUser) return;
+
+                const ref = doc(db, 'artifacts', appId, 'public', 'data', 'ahmed_sessions', sessionId);
+                const snap = await getDoc(ref);
+                if (snap.exists() && typeof window.hydrateSessionState === 'function') {
+                    window.hydrateSessionState(snap.data());
+                }
+            } catch (e) {
+                console.warn('Firestore fallback:', e);
+            }
+        }
+
+        window.persistSessionToCloud = async function(payload) {
+            if (!db || !currentUser) return;
+            try {
+                const ref = doc(db, 'artifacts', appId, 'public', 'data', 'ahmed_sessions', sessionId);
+                await setDoc(ref, Object.assign({}, payload, {
+                    sessionId: sessionId,
+                    label: 'Ahmed (' + sessionId + ')',
+                    updatedAt: new Date().toISOString()
+                }), { merge: true });
+            } catch (e) {
+                console.warn('Firestore write error:', e);
+            }
+        };
+
+        window.addEventListener('load', initFirebase);
+    </script>
+
+    <!-- Core App Script -->
+    <script>
+        const finalLetterText = "احمد احبك والله واهيم فيك واسفه لان زعلتك مني هالكثر وعصبتك وماخليتك تركز بدراستك وادري ان هالشي مايرضيك واحسك باقي مارضيت واعرف لو اعتذرت لك كثير بيكون اعتذاري مايكفي بس والله ابيك تعرف شكثر انا احبك وماكنت اعرف اوصف او اعبر لك هالحب بالطريقه الي انت تبيها وكنت اتعبك معي وانت تتحملني مع اني اغثك واستفزك واخذ وقتك واسفه مره حبي على هالشي واسفه اني خليتك بيوم تزعل مني او تكون في حيره وتفكر كثير بمشاعري اتجاهك وتحس اني ابي ابعد عنك بسبب تصرفاتي وانا ما اقصد هالشي انا احبك مره وببقى احبك الحين بعدل غلطي وبحاول ابين لك مشاعري قد ما اقدر وحتى وانا ابينها لك احس ان هالشي قليل بحقك لانك كنت تسوي هالشي معي وكنت تشوف ردة فعلي مو على قد الي انت سويته لان ما اعرف اعبر بس انا وعدتك اني اعدل هالشي ومعد ازعلك مني على اي شي وان في شي ماعجبك بغيره لاني احبك وابيك معي ولانك زوجي ياملك ومابي اكون لغيرك او اكلم غيرك ابدا وانا مجنونه بعد مابيك تكون مع غيري او غيري يميل لك حتى لو شوي بسبب سوالفك لان هالشي هو الي حببني فيك بالبدايه ومابي احد يحبك معي لاني اغار والله يبا انت غير والله غير وانا احبك ياملك واهيم فيك ولك والله ابوس هالخلقه يافيصغ فيصغ لو يلقى واحد نفسك بينشب بحلقه مابيفكه احبك والله واشوفك روحي واغلى من روحي والله واعرف ان تعبيري ذا مايكفيك وغريب بس والله انت روحي وحياتي وانا اهيم فيك واحبك ومستحيل اتقبل اكون بدونك او بعيده عنك وما اتخيل حياتي بدونك ولا مستقبلي بدونك على قولتك انت بيتي حبيبي مابي اعيش بدون بيتي والله انت اغلى من بيتي الصدق احس بيتي كلمه ماتعبر كثير واحبك مره وكل يوم برسلك بوسه لو خلصت دروسك ومره اشتقتلك والله شوق فضيع وبرسلك هالرساله لما انت ترجع عشان ماتكون رسايلي لك كثير وتضايقك ورسالتي ذي خليتها طويله عشان اعالج عجز التعبير اتجاهك واحاول اعبر لك كل الي بقلبي براحتي واحبك واحب كل شي تسويه معي احب رسايلك لي واحب اسلوبك لما تكلمني واحب صوتك وكيف انك وقت تكلمني ماتقدر تعصب علي والله احب كل شي تسويه معي وتسويه لي وكل مره اقعد افكر فيك وبكل شي تسويه بشكل مرعب والله بس ما اعرف اقولك هالشي اسفه بس ألحين بصير اقوله وابين لك كل شي قد ما اقدر";
+        document.getElementById('displayFinalLetter').textContent = finalLetterText;
+
+        const LOCAL_KEY = 'ahmedGiftCleanState_v1';
+        let userAnswers = { a1: "", a2: "", a4: "", a5: "", a6: "", a7: "", a8: "", a9: "" };
+        let answerRevisions = [];
+        let currentStep = 0;
+        let highestUnlockedStep = 0;
+        let exportedArtworkUrl = "";
+
+        function saveState(artworkDataUrl) {
+            if (artworkDataUrl) exportedArtworkUrl = artworkDataUrl;
+            const payload = {
+                highestUnlockedStep: highestUnlockedStep,
+                answers: userAnswers,
+                revisions: answerRevisions,
+                artworkUrl: exportedArtworkUrl || document.getElementById('savedFishImg').src || ''
+            };
+            try { localStorage.setItem(LOCAL_KEY, JSON.stringify(payload)); } catch (e) {}
+            if (typeof window.persistSessionToCloud === 'function') {
+                window.persistSessionToCloud(payload);
+            }
+        }
+
+        function hydrateSessionState(data) {
+            if (!data) return;
+            if (data.answers) {
+                userAnswers = Object.assign({}, userAnswers, data.answers);
+                if (userAnswers.a1) document.getElementById('answerQ1').value = userAnswers.a1;
+                if (userAnswers.a2) document.getElementById('answerQ2').value = userAnswers.a2;
+                if (userAnswers.a4) document.getElementById('answerQ4').value = userAnswers.a4;
+                if (userAnswers.a5) document.getElementById('answerQ5').value = userAnswers.a5;
+                if (userAnswers.a6) document.getElementById('answerQ6').value = userAnswers.a6;
+                if (userAnswers.a7) document.getElementById('answerQ7').value = userAnswers.a7;
+                if (userAnswers.a8) document.getElementById('answerQ8').value = userAnswers.a8;
+            }
+            if (Array.isArray(data.revisions)) {
+                answerRevisions = data.revisions;
+            }
+            if (data.artworkUrl) {
+                exportedArtworkUrl = data.artworkUrl;
+                document.getElementById('savedFishImg').src = data.artworkUrl;
+            }
+            if (typeof data.highestUnlockedStep === 'number' && data.highestUnlockedStep > highestUnlockedStep) {
+                highestUnlockedStep = data.highestUnlockedStep;
+                lockAndAdvance(highestUnlockedStep, true);
+            }
+        }
+        window.hydrateSessionState = hydrateSessionState;
+
+        function recordAnswer(fieldKey, fieldLabel, value) {
+            const prev = userAnswers[fieldKey];
+            userAnswers[fieldKey] = value;
+            if (prev !== value) {
+                answerRevisions.push({
+                    field: fieldKey,
+                    fieldLabel: fieldLabel,
+                    value: value,
+                    timestamp: new Date().toLocaleString()
+                });
+            }
+            saveState();
+        }
+
+        /* Strict Forward-Only Locked Progression */
+        function lockAndAdvance(nextStep, silent) {
+            if (nextStep < highestUnlockedStep && !silent) return;
+            highestUnlockedStep = Math.max(highestUnlockedStep, nextStep);
+            currentStep = nextStep;
+            document.querySelectorAll('.step-screen').forEach(el => el.classList.remove('active'));
+            const target = document.getElementById(`step${nextStep}`);
+            target.classList.add('active');
+            if (nextStep === 10) setTimeout(resizeDrawCanvas, 60);
+            if (!silent) {
+                saveState();
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
+        }
+
+        function spawnStarBurst(evt) {
+            const originX = evt && evt.clientX ? evt.clientX : window.innerWidth / 2;
+            const originY = evt && evt.clientY ? evt.clientY : window.innerHeight / 2;
+            const colors = ['#f0d59f', '#e0f2fe', '#fff6dc', '#62b6cb'];
+            for (let i = 0; i < 16; i++) {
+                const star = document.createElement('span');
+                star.className = 'tiny-star';
+                star.textContent = i % 2 === 0 ? '✦' : '•';
+                const angle = (Math.PI * 2 * i) / 16 + (Math.random() * 0.35);
+                const distance = 45 + Math.random() * 95;
+                star.style.left = originX + 'px'; star.style.top = originY + 'px';
+                star.style.fontSize = (Math.random() * 7 + 6) + 'px';
+                star.style.color = colors[i % colors.length];
+                star.style.setProperty('--tx', Math.cos(angle) * distance + 'px');
+                star.style.setProperty('--ty', (Math.sin(angle) * distance - 25) + 'px');
+                document.body.appendChild(star);
+                setTimeout(() => star.remove(), 1350);
+            }
+        }
+
+        function submitQ1(e) {
+            const val = document.getElementById('answerQ1').value.trim();
+            if (!val) { document.getElementById('errQ1').classList.remove('hidden'); return; }
+            document.getElementById('errQ1').classList.add('hidden');
+            recordAnswer('a1', 'السؤال الأول', val);
+            spawnStarBurst(e); lockAndAdvance(2);
+        }
+        function submitQ2(e) {
+            const val = document.getElementById('answerQ2').value.trim();
+            if (!val) { document.getElementById('errQ2').classList.remove('hidden'); return; }
+            document.getElementById('errQ2').classList.add('hidden');
+            recordAnswer('a2', 'السؤال الثاني (تحديث الإجابة الثانية)', val);
+            spawnStarBurst(e); lockAndAdvance(3);
+        }
+        function handleQ3Answer(choice, e, btn) {
+            spawnStarBurst(e);
+            const feedback = document.getElementById('q3Feedback');
+            const nextBtn = document.getElementById('q3NextBtn');
+            if (choice === 'correct') { feedback.textContent = "أكيد! أحبك أكثر مما تتخيل، وهذي إجابة قلبي"; nextBtn.classList.remove('hidden'); }
+            else { btn.classList.remove('shake'); void btn.offsetWidth; btn.classList.add('shake'); feedback.textContent = choice === 'little' ? "مو مرة؟ لا عاد، جرب تختار الإجابة اللي تحسها فعلاً" : "لا ما كنت منتبه؟ الحين تدري، جرب مرة ثانية"; }
+        }
+        function selectQ4FishOption(label, e, btn) {
+            spawnStarBurst(e);
+            document.querySelectorAll('.q4-fish-opt').forEach(b => b.classList.remove('frame-btn-active'));
+            if (btn) btn.classList.add('frame-btn-active');
+            document.getElementById('answerQ4').value = label;
+            document.getElementById('errQ4').classList.add('hidden');
+        }
+        function submitQ4(e) {
+            const val = document.getElementById('answerQ4').value.trim();
+            if (!val) { document.getElementById('errQ4').classList.remove('hidden'); return; }
+            document.getElementById('errQ4').classList.add('hidden');
+            recordAnswer('a4', 'السؤال الرابع (اسم السمكة)', val);
+            spawnStarBurst(e); lockAndAdvance(5);
+        }
+        function submitQ5(e) {
+            const val = document.getElementById('answerQ5').value.trim();
+            if (!val) { document.getElementById('errQ5').classList.remove('hidden'); return; }
+            document.getElementById('errQ5').classList.add('hidden');
+            recordAnswer('a5', 'السؤال الخامس', val);
+            spawnStarBurst(e); lockAndAdvance(6);
+        }
+        function submitQ6(e) {
+            const val = document.getElementById('answerQ6').value.trim();
+            if (!val) { document.getElementById('errQ6').classList.remove('hidden'); return; }
+            document.getElementById('errQ6').classList.add('hidden');
+            recordAnswer('a6', 'السؤال السادس', val);
+            spawnStarBurst(e); lockAndAdvance(7);
+        }
+        function submitQ7(e) {
+            const val = document.getElementById('answerQ7').value.trim();
+            if (!val) { document.getElementById('errQ7').classList.remove('hidden'); return; }
+            document.getElementById('errQ7').classList.add('hidden');
+            recordAnswer('a7', 'السؤال السابع', val);
+            spawnStarBurst(e); lockAndAdvance(8);
+        }
+        function submitQ8(e) {
+            const val = document.getElementById('answerQ8').value.trim();
+            if (!val) { document.getElementById('errQ8').classList.remove('hidden'); return; }
+            document.getElementById('errQ8').classList.add('hidden');
+            recordAnswer('a8', 'السؤال الثامن', val);
+            spawnStarBurst(e); lockAndAdvance(9);
+        }
+        function handleQ9Answer(choiceText, e) {
+            spawnStarBurst(e);
+            recordAnswer('a9', 'السؤال التاسع', choiceText);
+            document.getElementById('q9Feedback').textContent =
+                choiceText === 'أكيد وبكل مرة' ? "يسعدني كلامك، ومن عيوني دايماً" :
+                choiceText === 'أحياناً' ? "تم، وبخليها دايماً مفاجآت لطيفة لك" :
+                "بس أنا أحب أسعدك، نكمل لتلوين السمكة";
+            document.getElementById('q9NextBtn').classList.remove('hidden');
+        }
+
+        function finishDrawing() {
+            const svgEl = document.getElementById('bettaSvg');
+            const svgString = new XMLSerializer().serializeToString(svgEl);
+            const svgBlob = new Blob([svgString], { type: 'image/svg+xml;charset=utf-8' });
+            const url = URL.createObjectURL(svgBlob);
+
+            const exportCanvas = document.createElement('canvas');
+            exportCanvas.width = 640; exportCanvas.height = 380;
+            const eCtx = exportCanvas.getContext('2d');
+            eCtx.fillStyle = '#f4f8fc'; eCtx.fillRect(0, 0, 640, 380);
+
+            const img = new Image();
+            img.onload = function() {
+                eCtx.drawImage(img, 0, 0, 640, 380);
+                URL.revokeObjectURL(url);
+                if (drawCanvas.width > 0 && drawCanvas.height > 0) eCtx.drawImage(drawCanvas, 0, 0, 640, 380);
+                exportedArtworkUrl = exportCanvas.toDataURL('image/png');
+                document.getElementById('savedFishImg').src = exportedArtworkUrl;
+                saveState(exportedArtworkUrl);
+                lockAndAdvance(11);
+            };
+            img.onerror = function() { URL.revokeObjectURL(url); lockAndAdvance(11); };
+            img.src = url;
+        }
+
+        /* Coloring Studio */
+        const drawCanvas = document.getElementById('drawCanvas'); const ctx = drawCanvas.getContext('2d');
+        const viewport = document.getElementById('canvasViewport'); const transformLayer = document.getElementById('canvasTransformLayer');
+        const dynamicDefs = document.getElementById('bettaDynamicDefs');
+        const expandedPalette = [
+            { hex: '#030b1c', name: 'Abyss Navy' }, { hex: '#07142b', name: 'Midnight Navy' }, { hex: '#0f2c59', name: 'Royal Navy' }, { hex: '#005bb5', name: 'Sapphire' },
+            { hex: '#1d4ed8', name: 'Cobalt' }, { hex: '#1b4965', name: 'Ocean Teal-Blue' }, { hex: '#2a6f97', name: 'Steel Blue' }, { hex: '#0284c7', name: 'Cerulean' },
+            { hex: '#00b4d8', name: 'Electric Blue' }, { hex: '#38bdf8', name: 'Sky Blue' }, { hex: '#62b6cb', name: 'Ice Cyan' }, { hex: '#2ec4b6', name: 'Turquoise' },
+            { hex: '#0f766e', name: 'Deep Teal' }, { hex: '#7c9cbf', name: 'Periwinkle' }, { hex: '#3b2f63', name: 'Deep Indigo' }, { hex: '#6d28d9', name: 'Amethyst' },
+            { hex: '#8b5cf6', name: 'Violet' }, { hex: '#c4b5fd', name: 'Lavender' }, { hex: '#059669', name: 'Emerald' }, { hex: '#6ee7b7', name: 'Mint' },
+            { hex: '#be123c', name: 'Crimson' }, { hex: '#e07a8f', name: 'Rose Pink' }, { hex: '#f472b6', name: 'Blossom' }, { hex: '#f28482', name: 'Coral' },
+            { hex: '#fb923c', name: 'Amber' }, { hex: '#fdba74', name: 'Peach' }, { hex: '#f0d59f', name: 'Warm Gold' }, { hex: '#fde68a', name: 'Champagne' },
+            { hex: '#fffdf8', name: 'Ivory' }, { hex: '#e0f2fe', name: 'Pearl White' }
+        ];
+        let studioMode = 'fill', primaryColor = '#0f2c59', secondaryColor = '#62b6cb', activeGradientStops = null, undoStack = [], isDrawing = false, panMode = false, isPanning = false;
+        let zoomScale = 1, panX = 0, panY = 0, panStartX = 0, panStartY = 0, initialPinchDist = null, initialPinchScale = 1;
+
+        function buildPaletteSwatches() {
+            const pC = document.getElementById('primaryPaletteContainer'), sC = document.getElementById('secondaryPaletteContainer');
+            pC.innerHTML = ''; sC.innerHTML = '';
+            expandedPalette.forEach(item => {
+                const pBtn = document.createElement('button'); pBtn.type = 'button'; pBtn.title = item.name;
+                pBtn.className = `color-swatch shrink-0 w-7 h-7 rounded-full border border-pearlWhite/40 transition ${item.hex === primaryColor ? 'ring-2 ring-warmGold' : ''}`;
+                pBtn.style.background = item.hex; pBtn.onclick = () => selectPrimaryColor(item.hex); pC.appendChild(pBtn);
+                const sBtn = document.createElement('button'); sBtn.type = 'button'; sBtn.title = item.name;
+                sBtn.className = `color-swatch-2 shrink-0 w-6 h-6 rounded-full border border-pearlWhite/40 transition ${item.hex === secondaryColor ? 'ring-2 ring-iceBlue' : ''}`;
+                sBtn.style.background = item.hex; sBtn.onclick = () => selectSecondaryColor(item.hex); sC.appendChild(sBtn);
+            });
+        }
+        function snapshotColorState() {
+            const regions = {}; document.querySelectorAll('.color-region').forEach(r => { regions[r.getAttribute('data-region')] = { fill: r.getAttribute('fill'), opacity: r.getAttribute('fill-opacity') || '1' }; });
+            undoStack.push({ regions, canvasData: drawCanvas.width > 0 ? drawCanvas.toDataURL() : null }); if (undoStack.length > 25) undoStack.shift();
+        }
+        function undoColoring() {
+            const prev = undoStack.pop(); if (!prev) return;
+            document.querySelectorAll('.color-region').forEach(r => { const s = prev.regions[r.getAttribute('data-region')]; if (s) { r.setAttribute('fill', s.fill); r.setAttribute('fill-opacity', s.opacity); } });
+            ctx.clearRect(0, 0, drawCanvas.width, drawCanvas.height);
+            if (prev.canvasData) { const img = new Image(); img.onload = () => ctx.drawImage(img, 0, 0, drawCanvas.width, drawCanvas.height); img.src = prev.canvasData; }
+        }
+        function applyGradientPreset(c1, c2, label, btn) {
+            primaryColor = c1; secondaryColor = c2; activeGradientStops = [c1, c2];
+            document.getElementById('customPrimaryPicker').value = c1; document.getElementById('customSecondaryPicker').value = c2;
+            document.getElementById('activePaletteLabel').textContent = label;
+            document.querySelectorAll('.preset-chip').forEach(b => b.classList.remove('frame-btn-active')); if (btn) btn.classList.add('frame-btn-active');
+            setStudioMode('gradient'); syncSwatchHighlights();
+        }
+        function syncSwatchHighlights() {
+            document.querySelectorAll('.color-swatch').forEach(b => { const m = rgbToHex(b.style.backgroundColor) === primaryColor.toLowerCase(); b.classList.toggle('ring-2', m); b.classList.toggle('ring-warmGold', m); });
+            document.querySelectorAll('.color-swatch-2').forEach(b => { const m = rgbToHex(b.style.backgroundColor) === secondaryColor.toLowerCase(); b.classList.toggle('ring-2', m); b.classList.toggle('ring-iceBlue', m); });
+        }
+        function rgbToHex(rgb) { const m = (rgb || '').match(/\d+/g); if (!m || m.length < 3) return ''; return '#' + m.slice(0, 3).map(n => Number(n).toString(16).padStart(2, '0')).join(''); }
+        document.getElementById('brushSize').addEventListener('input', e => document.getElementById('sizeVal').textContent = e.target.value);
+        document.getElementById('brushOpacity').addEventListener('input', e => document.getElementById('opacityVal').textContent = e.target.value + '%');
+        function setStudioMode(mode) { studioMode = mode; if (panMode) togglePanMode(); document.getElementById('modeFillBtn').classList.toggle('frame-btn-active', mode === 'fill'); document.getElementById('modeGradientBtn').classList.toggle('frame-btn-active', mode === 'gradient'); document.getElementById('modeBrushBtn').classList.toggle('frame-btn-active', mode === 'brush'); document.getElementById('modeEraserBtn').classList.toggle('frame-btn-active', mode === 'eraser'); drawCanvas.style.pointerEvents = (mode === 'brush' || mode === 'eraser') ? 'auto' : 'none'; }
+        function selectPrimaryColor(color) { primaryColor = color; activeGradientStops = null; if (/^#[0-9a-fA-F]{6}$/.test(color)) document.getElementById('customPrimaryPicker').value = color; syncSwatchHighlights(); }
+        function selectSecondaryColor(color) { secondaryColor = color; activeGradientStops = null; if (/^#[0-9a-fA-F]{6}$/.test(color)) document.getElementById('customSecondaryPicker').value = color; syncSwatchHighlights(); }
+        document.querySelectorAll('.color-region').forEach(region => {
+            region.addEventListener('click', e => {
+                if (panMode || (studioMode !== 'fill' && studioMode !== 'gradient')) return; e.stopPropagation(); snapshotColorState();
+                const opacityVal = document.getElementById('brushOpacity').value / 100, regName = region.getAttribute('data-region');
+                if (studioMode === 'fill') { region.setAttribute('fill', primaryColor); region.setAttribute('fill-opacity', opacityVal); }
+                else {
+                    const gradId = `grad_${regName}`; let gradEl = document.getElementById(gradId);
+                    if (!gradEl) { gradEl = document.createElementNS('http://www.w3.org/2000/svg', 'linearGradient'); gradEl.setAttribute('id', gradId); gradEl.setAttribute('x1', '0%'); gradEl.setAttribute('y1', '0%'); gradEl.setAttribute('x2', '100%'); gradEl.setAttribute('y2', '100%'); dynamicDefs.appendChild(gradEl); }
+                    const stops = activeGradientStops || [primaryColor, secondaryColor];
+                    gradEl.innerHTML = stops.map((col, idx) => `<stop offset="${Math.round((idx / Math.max(1, stops.length - 1)) * 100)}%" stop-color="${col}" stop-opacity="${opacityVal}"/>`).join('');
+                    region.setAttribute('fill', `url(#${gradId})`); region.setAttribute('fill-opacity', '1');
+                }
+            });
+        });
+        function clearColoring() { snapshotColorState(); document.querySelectorAll('.color-region').forEach(r => { const isBubble = (r.getAttribute('data-region') || '').startsWith('bubble'); r.setAttribute('fill', isBubble ? '#e0f2fe' : '#ffffff'); r.setAttribute('fill-opacity', '1'); }); ctx.clearRect(0, 0, drawCanvas.width, drawCanvas.height); }
+        function applyTransform() { transformLayer.style.transform = `translate(${panX}px, ${panY}px) scale(${zoomScale})`; document.getElementById('zoomLabel').textContent = Math.round(zoomScale * 100) + '%'; }
+        function zoomCanvas(delta) { zoomScale = Math.min(3.5, Math.max(0.85, zoomScale + delta)); applyTransform(); }
+        function resetZoom() { zoomScale = 1; panX = 0; panY = 0; applyTransform(); }
+        function togglePanMode() { panMode = !panMode; const btn = document.getElementById('panBtn'); btn.textContent = panMode ? 'Pan: On' : 'Pan: Off'; btn.classList.toggle('frame-btn-active', panMode); drawCanvas.style.pointerEvents = (!panMode && (studioMode === 'brush' || studioMode === 'eraser')) ? 'auto' : 'none'; viewport.style.cursor = panMode ? 'grab' : 'default'; }
+        viewport.addEventListener('wheel', e => { e.preventDefault(); zoomCanvas(e.deltaY < 0 ? 0.15 : -0.15); }, { passive: false });
+        viewport.addEventListener('touchstart', e => { if (e.touches.length === 2) { e.preventDefault(); initialPinchDist = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY); initialPinchScale = zoomScale; } else if (e.touches.length === 1 && panMode) { isPanning = true; panStartX = e.touches[0].clientX - panX; panStartY = e.touches[0].clientY - panY; } }, { passive: false });
+        viewport.addEventListener('touchmove', e => { if (e.touches.length === 2 && initialPinchDist) { e.preventDefault(); zoomScale = Math.min(3.5, Math.max(0.85, initialPinchScale * (Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY) / initialPinchDist))); applyTransform(); } else if (e.touches.length === 1 && isPanning && panMode) { e.preventDefault(); panX = e.touches[0].clientX - panStartX; panY = e.touches[0].clientY - panStartY; applyTransform(); } }, { passive: false });
+        viewport.addEventListener('touchend', () => { initialPinchDist = null; isPanning = false; });
+        viewport.addEventListener('mousedown', e => { if (panMode) { isPanning = true; panStartX = e.clientX - panX; panStartY = e.clientY - panY; } });
+        window.addEventListener('mousemove', e => { if (isPanning && panMode) { panX = e.clientX - panStartX; panY = e.clientY - panStartY; applyTransform(); } });
+        window.addEventListener('mouseup', () => { isPanning = false; });
+        function resizeDrawCanvas() { const prevData = drawCanvas.width > 0 ? drawCanvas.toDataURL() : null; drawCanvas.width = 640; drawCanvas.height = 380; if (prevData) { const img = new Image(); img.onload = () => ctx.drawImage(img, 0, 0, 640, 380); img.src = prevData; } }
+        function getPos(e) { const rect = drawCanvas.getBoundingClientRect(); const cx = e.touches ? e.touches[0].clientX : e.clientX; const cy = e.touches ? e.touches[0].clientY : e.clientY; return { x: (cx - rect.left) * (drawCanvas.width / rect.width), y: (cy - rect.top) * (drawCanvas.height / rect.height) }; }
+        function startDraw(e) { if (panMode || (studioMode !== 'brush' && studioMode !== 'eraser')) return; e.preventDefault(); snapshotColorState(); isDrawing = true; const p = getPos(e); ctx.beginPath(); ctx.moveTo(p.x, p.y); }
+        function drawMove(e) { if (!isDrawing) return; e.preventDefault(); const p = getPos(e); ctx.lineWidth = document.getElementById('brushSize').value; ctx.lineCap = 'round'; ctx.lineJoin = 'round'; if (studioMode === 'eraser') { ctx.globalCompositeOperation = 'destination-out'; ctx.globalAlpha = 1; } else { ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = document.getElementById('brushOpacity').value / 100; ctx.strokeStyle = primaryColor; } ctx.lineTo(p.x, p.y); ctx.stroke(); }
+        function stopDraw() { isDrawing = false; ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over'; }
+        drawCanvas.addEventListener('mousedown', startDraw); drawCanvas.addEventListener('mousemove', drawMove); window.addEventListener('mouseup', stopDraw);
+        drawCanvas.addEventListener('touchstart', startDraw, { passive: false }); drawCanvas.addEventListener('touchmove', drawMove, { passive: false }); window.addEventListener('touchend', stopDraw);
+        function setCanvasFrame(type, btn) {
+            btn.parentElement.querySelectorAll('.frame-btn').forEach(b => b.classList.remove('frame-btn-active')); btn.classList.add('frame-btn-active');
+            const overlay = document.getElementById('activeFrameOverlay'); overlay.className = 'frame-overlay'; overlay.innerHTML = '';
+            if (type === 'none') overlay.classList.add('hidden'); else if (type === 'gold') overlay.classList.add('frame-minimal-gold'); else if (type === 'oval') overlay.classList.add('frame-oval-vintage'); else if (type === 'circle') overlay.classList.add('frame-circle');
+            else if (type === 'heart') overlay.innerHTML = `<svg class="frame-heart-svg" viewBox="0 0 100 100" preserveAspectRatio="none"><defs><mask id="heartCutout"><rect width="100" height="100" fill="white"/><path d="M50 86 C20 66, 8 46, 18 26 C26 12, 42 16, 50 28 C58 16, 74 12, 82 26 C92 46, 80 66, 50 86 Z" fill="black"/></mask></defs><rect width="100" height="100" fill="rgba(7,20,43,0.86)" mask="url(#heartCutout)"/><path d="M50 86 C20 66, 8 46, 18 26 C26 12, 42 16, 50 28 C58 16, 74 12, 82 26 C92 46, 80 66, 50 86 Z" fill="none" stroke="#f0d59f" stroke-width="1.2"/></svg>`;
+        }
+
+        const starCanvas = document.getElementById('starCanvas'); const starCtx = starCanvas.getContext('2d'); let stars = [];
+        function initStars() { starCanvas.width = window.innerWidth; starCanvas.height = window.innerHeight; stars = []; const count = Math.min(75, Math.floor(window.innerWidth / 16)); for (let i = 0; i < count; i++) stars.push({ x: Math.random() * starCanvas.width, y: Math.random() * starCanvas.height, r: Math.random() * 1.4 + 0.4, alpha: Math.random() * 0.7 + 0.2, delta: (Math.random() * 0.015 + 0.004) * (Math.random() < 0.5 ? 1 : -1), isGold: Math.random() < 0.35 }); }
+        function animateStars() { starCtx.clearRect(0, 0, starCanvas.width, starCanvas.height); stars.forEach(s => { s.alpha += s.delta; if (s.alpha <= 0.15 || s.alpha >= 0.9) s.delta *= -1; starCtx.beginPath(); starCtx.arc(s.x, s.y, s.r, 0, Math.PI * 2); starCtx.fillStyle = s.isGold ? `rgba(240, 213, 159, ${s.alpha})` : `rgba(224, 242, 254, ${s.alpha})`; starCtx.fill(); }); requestAnimationFrame(animateStars); }
+        window.addEventListener('resize', () => { initStars(); if (currentStep === 10) resizeDrawCanvas(); });
+        window.onload = function() {
+            buildPaletteSwatches();
+            resizeDrawCanvas();
+            initStars();
+            animateStars();
+            try {
+                const raw = localStorage.getItem(LOCAL_KEY);
+                if (raw) hydrateSessionState(JSON.parse(raw));
+            } catch (e) {}
+        };
+    </script>
+</body>
+</html>
